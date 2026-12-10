@@ -5,9 +5,8 @@ __pycache__/
 # Rust build artifacts
 /target
 
-# Binaries and research
+# Binaries
 firmware
-research
 uploads/
 examples/**/build/
 payloads/*.elf

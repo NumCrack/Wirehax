@@ -1,16 +1,13 @@
 # WireHax
 
->[!WARNING]
->Wirehax was patched in Epsilon 26.4.0. Upgrading to 26.4.0 will
->permanently lock your calculator.
-
 >[!IMPORTANT]
->**Independent Project & Educational Use Only**  
->WireHax is an independent open-source research project not affiliated with NumWorks SAS.
->This repository contains **no proprietary NumWorks firmware or binaries**.
->WireHax is intended **only** for security research and hardware interoperability.
->Wirehax is not intended to, and should not be used to violate academic integrity policies.
->For full trademark notices, copyright policies, and liability disclaimers, please read [`LEGAL.md`](LEGAL.md).
+>Wirehax was officially deprecated on Dec 10, 2026. It was superseded
+>by [Slothax-N0120](https://github.com/NumCrack/Slothax-N0120) which
+>is more stable and safe. You should not use Wirehax on real hardware anymore.
+
+>[!WARNING]
+>Wirehax was patched in Epsilon 26.4.0. If your calculator is on any higher version,
+>check out the [NumCrack profile](https://github.com/NumCrack) for newer exploits.
 
 WireHax boots a modified NumWorks N0120 Slot B image through the rescue DFU interface.
 
@@ -164,39 +161,6 @@ The final DFU request can report `DFU_DISCONNECT_EXPECTED`. This is normal: the
 calculator has already left DFU and started the chainloader before the host
 receives the USB acknowledgement. Continue if the calculator displays the
 modified firmware.
-
----
-
-## Auxiliary Scripts in `patches/`
-
-The `patches/` folder contains Python utility scripts used when modifying or preparing custom firmware images:
-
-### 1. `patches/dont_verify_kernel_signature.py`
-* **What it does:** The Numworks bootloader checks if a slot (A or B) was signed by them before booting it, and won't boot it if it wasn't. This script finds the check and replaces it with `01 20 70 47` (`movs r0, #1; bx lr`). This forces the signature verification to always succeed (`true`).
-* **When you need it:** If you are modifying an existing Epsilon bootloader binary and want to permanently boot a custom userland in slot A.
-* **Usage:** Listed in the file itself.
-
-### 2. `patches/nop_option_bytes.py`
-* **What it does:** Scans a binary for the routine that programs STM32 option bytes (specifically setting RDP level 1 and WRP flash write protection) and overwrites it with 28 bytes of NOP instructions (`00 bf`).
-* **When you need it:** Stock Epsilon firmware (both bootloader and kernel) contains routines designed to lock down internal flash and disable SWD/JTAG hardware debugging by blowing hardware option bytes. Running this patch prevents the firmware from permanently locking down the microcontroller's hardware debug features.
-* **Usage:** Listed in the file itself.
-
----
-
-## Bootloader Overwrite
-
-A bare-metal C++ firmware application located in [`examples/overwrite_bootloader/`](examples/overwrite_bootloader/README.md) designed to be booted into Slot B (`0x90400000`) via WireHax.
-
-* **What it does:** It checks STM32H7 internal flash write-protection status (WRP) and can erase, flash, and verify an embedded replacement bootloader image at `0x08000000`.
-* **Risk & Prerequisites:**
-   >[!CAUTION]
-   >**HIGH BRICK RISK:**
-   >Overwriting internal flash (`0x08000000`) is an advanced research and recovery procedure.
-   >If the sector erase succeeds but writing fails, or if the supplied bootloader binary is invalid or corrupt,
-   >**your calculator will be hard-bricked** and unable to boot into either regular mode or rescue DFU.
-   >
-   >Do **NOT** run this utility unless you have access to an external hardware ST-Link / SWD debugger and have verified your ability to recover the device.
-* **Documentation & Usage:** See the dedicated guide in [examples/overwrite_bootloader/README.md](examples/overwrite_bootloader/README.md).
 
 ---
 
@@ -363,10 +327,3 @@ Slot B vector table `0x90400020`, and jumps directly to its reset handler.
   Dump your internal flash first using `wirehax dump`, or provide an existing dump via `--firmware <path>`.
 - **`Target bootloader has an UNSUPPORTED hash`**:
   The calculator's bootloader version has been patched (Epsilon 26.4.0 or later) and cannot be exploited with WireHax.
-
----
-
-## Credits & Acknowledgments
-
-- **[Andrei](https://github.com/andr3i1010)**: Creator of the original Wirehax, who discovered the rescue DFU ROP/RCE vulnerability, proved the initial concept, and wrote the original Python prototype (archived on the `Python` branch).
-- **[Bjarnos](https://github.com/Bjarnos)**: Architecture redesign, Thumb-2 dynamic signature scanning, dual bootloader family support (`v20_24` & `v24_26`), and standalone CLI tooling.
